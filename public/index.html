@@ -247,7 +247,7 @@ button{font:inherit;color:inherit}
   </form>
   <div id="touch">
     <div id="joy"><div id="knob"></div></div>
-    <div id="tbtns"><div id="emotes"><button class="btn" id="bChat" type="button">채팅</button><button class="btn" data-k="1">반가워</button><button class="btn" data-k="2">같이 가자</button><button class="btn" data-k="3">고마워</button><button class="btn" data-k="4" id="bMerry" hidden>메리 크리스마스</button></div><button class="btn" id="bBall" hidden>눈덩이</button><button class="btn" id="bSnowman" hidden>눈사람</button><button class="btn" id="bWave">인사</button><button class="btn" id="bJump">점프</button></div>
+    <div id="tbtns"><div id="emotes"><button class="btn" id="bChat" type="button">채팅</button><button class="btn" data-k="1">반가워</button><button class="btn" data-k="2">같이 가자</button><button class="btn" data-k="3">고마워</button><button class="btn" data-k="4" id="bMerry" hidden>메리 크리스마스</button></div><button class="btn" id="bSnowman" hidden>눈사람</button><button class="btn" id="bWave">인사</button><button class="btn" id="bJump">점프</button></div>
   </div>
 </div>
 
@@ -528,6 +528,9 @@ const starField = (() => {
 })();
 // shooting stars now and then on clear nights
 // easter egg: gather every star candy and the sky turns violet while meteors pour out of one point overhead
+// the Christmas channel at night: the village is lit up for the festival. A deep blue sky still full of stars, a warm glow round the horizon
+// from all the lights, a soft lavender fill from above, warm light bouncing off the snow, and lamplight-coloured key light
+const SKY_FEST = SKYK(-14, 0x15225e, 0x5a4382, 0xff9a6a, 0.4, 0x2e3266, 0x9a94d8, 0x5e5470, 0.54, 0xffd8b0, 0.42, 0x4a4a7e, 0, 1, 1.1);
 const SKY_SHOWER = SKYK(-14, 0x15195a, 0x5a4a9e, 0xff9ad0, 0.3, 0x34356c, 0x7c78c4, 0x3a4262, 0.46, 0xcac2ff, 0.4, 0x5c5a94, 0, 1, 0.85);
 function blendSky(S, K, k) {
   for (const n of ['zen', 'hor', 'glow', 'fog', 'hs', 'hg', 'lc', 'cloud']) S[n].lerp(K[n], k);
@@ -5032,6 +5035,7 @@ function updateSky(dt, T) {
   const S = sampleSky(am ? SKY_AM : SKY_PM, e);
   tickShower(dt); if (shower.k > 0) blendSky(S, SKY_SHOWER, shower.k);
   tickWeather(dt, T); skyWeather(S);
+  if (THEME === 'xmas' && S.night > 0) { const n = S.night; blendSky(S, SKY_FEST, n * 0.8); S.night = n; }   // the festival lights keep the Christmas night bright
   skyU.zenith.value.copy(S.zen); skyU.horizon.value.copy(S.hor); skyU.glow.value.copy(S.glow); skyU.glowK.value = S.glowK;
   skyU.sunDir.value.copy(sunD); skyU.sunCol.value.copy(SUN_LOW).lerp(SUN_HIGH, smooth(0, 20, e)); skyU.sunVis.value = smooth(-2.5, 0.5, e) * (1 - shower.k) * (1 - wx.bad);
   skyU.moonDir.value.copy(moonD); skyU.phase.value = ph; skyU.night.value = S.night;
@@ -5340,7 +5344,6 @@ const Snd = (() => {
     tone({ t, f: 120, f2: 50, glide: 0.25, d: 0.4, v: 0.14 * k, pan }); hiss({ t, ft: 'lowpass', f: 900, d: 0.35, v: 0.08 * k, pan });
     for (let i = 0; i < 9; i++) hiss({ t: t + 0.25 + Math.random() * 0.8, f: rand(2500, 6000), q: 4, d: 0.03, v: rand(0.01, 0.03) * k, pan: pan + rand(-0.3, 0.3) });
   }
-  function throwSnd() { if (on()) hiss({ ft: 'bandpass', f: 900, q: 0.8, d: 0.22, v: 0.05 }); }
   function splat(k = 1, pan = 0) {   // a soft snowy whump
     if (!on() || k <= 0.02) return; hiss({ ft: 'lowpass', f: 1400, d: 0.2, v: 0.12 * k, pan }); hiss({ ft: 'highpass', f: 4000, d: 0.12, v: 0.03 * k, pan }); tone({ f: 180, f2: 90, glide: 0.1, d: 0.12, v: 0.05 * k, pan });
   }
@@ -5494,7 +5497,7 @@ const Snd = (() => {
     tone({ f: 180, f2: 70, glide: 0.08, d: 0.12, v: 0.22 * k, pan }); hiss({ ft: 'bandpass', f: 1200, q: 2, d: 0.08, v: 0.12 * k, pan });
     tone({ t: t + 0.13, f: 520, f2: 380, glide: 0.05, d: 0.08, v: 0.06 * k, type: 'triangle', pan }); tone({ t: t + 0.2, f: 430, f2: 300, glide: 0.05, d: 0.08, v: 0.05 * k, type: 'triangle', pan });
   }
-  return { init, pop, step, jump, land, wobble, bloom, splash, door, drip, chop, setFalls, setForest, setSea, star, fanfare, twinkle, boom, splish, snowStep, setRain, thunder, chime, sleighBells, hoho, setCarol, iceStep, crackle, firework, giftOpen, throwSnd, splat, speak, setMusic, setSfx, st };
+  return { init, pop, step, jump, land, wobble, bloom, splash, door, drip, chop, setFalls, setForest, setSea, star, fanfare, twinkle, boom, splish, snowStep, setRain, thunder, chime, sleighBells, hoho, setCarol, iceStep, crackle, firework, giftOpen, splat, speak, setMusic, setSfx, st };
 })();
 const tmpE = new V3();
 // loudness (0..1) and stereo pan of a sound at `pos`, heard from the player
@@ -6950,7 +6953,7 @@ function tickFireworks(dt, T) {
   }
 }
 
-/* ---------------- Christmas presents: open the boxes under the tree (three per visit) for something to wear or do ---------------- */
+/* ---------------- Christmas presents: what you can get from a present the sleigh drops (something to wear or do) ---------------- */
 const MYLOOK = { h: 0, a: 0, f: 0, merry: false };
 const LOOK = {};
 {
@@ -6983,11 +6986,11 @@ function setLook(c, look) {   // what a character wears from the Christmas prese
   c.lookObjs.hat.visible = on && !!(look && look.h); c.lookObjs.ant.visible = on && !!(look && look.a);
 }
 THEME_HOOKS.push(() => { if (player) setLook(player, MYLOOK); for (const r of Net.remotes.values()) setLook(r.c, r.c.look); });
-const GIFTS = { left: 3, cool: 0 };
+const GIFTS = { cool: 0 };
 const GIFT_POOL = [['h', 25, '산타 모자가'], ['a', 25, '순록 뿔 머리띠가'], ['f', 18, '반짝이 발자국이'], ['fw', 16, '폭죽이'], ['merry', 16, '「메리 크리스마스!」 인사가']];
-function openGift(at, fromSky) {   // fromSky: a present the sleigh dropped (it does not count against the three under the tree)
-  if ((!fromSky && GIFTS.left <= 0) || GIFTS.cool > 0) return false;
-  if (!fromSky) GIFTS.left--; GIFTS.cool = 1.2;
+function openGift(at) {   // a present the sleigh dropped: something to wear or do
+  if (GIFTS.cool > 0) return false;
+  GIFTS.cool = 1.2;
   const pool = GIFT_POOL.filter(([k]) => k === 'fw' || !MYLOOK[k]), tot = pool.reduce((a, q) => a + q[1], 0);
   let r = Math.random() * tot, got = pool[0]; for (const q of pool) { if ((r -= q[1]) <= 0) { got = q; break; } }
   const [k, , name] = got;
@@ -6996,7 +6999,7 @@ function openGift(at, fromSky) {   // fromSky: a present the sleigh dropped (it 
   else if (k === 'merry') { MYLOOK.merry = true; $('bMerry').hidden = false; }
   else { MYLOOK[k] = 1; setLook(player, MYLOOK); netSend({ t: 'look', h: MYLOOK.h, a: MYLOOK.a, f: MYLOOK.f }); }
   const how = k === 'merry' ? ' · 5번 키로 인사해요' : k === 'fw' ? ' · 펑!' : '';
-  toast((fromSky ? '하늘에서 온 선물에서 ' : '선물에서 ') + name + ' 나왔어요!' + how + (fromSky ? '' : GIFTS.left ? ' (남은 선물 ' + GIFTS.left + ')' : ' (선물은 다 열었어요)'), 4200);
+  toast('하늘에서 온 선물에서 ' + name + ' 나왔어요!' + how, 4200);
   player.talk(pick(['우와~!', '이거 갖고 싶었어!', '고마워요 산타 할아버지!']), 2.2);
   return true;
 }
@@ -7028,7 +7031,7 @@ const DROP = { fall: 22, stay: 65, spots: null, slots: [], opened: new Set(), to
     const slot = { g, bx, ch, gl, n: null, at: new V3(), landed: false, puff: false };
     DROP.slots.push(slot);
     XACTS.push({ at: slot.at, r: 2.6, label: () => '하늘에서 온 선물 열기', can: () => slot.n !== null && slot.landed && !DROP.opened.has(slot.n),
-      run: () => { if (openGift(slot.at, true)) DROP.opened.add(slot.n); } });
+      run: () => { if (openGift(slot.at)) DROP.opened.add(slot.n); } });
   }
 }
 // where it can come down: the places round the lap where the sleigh is over a village lane (or right beside one), away from the big tree.
@@ -7089,49 +7092,6 @@ function tickDrops(dt, T) {
   }
   for (let k = 0; k < 2; k++) if (!used[k]) { DROP.slots[k].g.visible = false; DROP.slots[k].n = null; }
 }
-/* ---------------- Christmas snowball fights: Q (or the snowball button) throws one where you are looking. Every client flies every ball itself,
-   so a hit is just for fun: a splat, an "으앗!" and a cap of snow on the head for a few seconds. No scores. ---------------- */
-const BALLS = { list: [], geo: new THREE.SphereGeometry(1, 10, 8), cool: 0, cap: null };
-BALLS.mat = toon(0xffffff, { soft: true, rim: 0.2, snow: false });
-BALLS.cap = lumpy(1, 12, 8, 0.25, 2.5);
-function throwBall(p, v, owner) {
-  const m = mk(BALLS.geo, BALLS.mat, { scale: 0.2, outline: 0.02, shadow: false }); m.position.copy(p); scene.add(m);
-  BALLS.list.push({ m, v: v.clone(), owner, life: 3 });
-  if (owner === player) Snd.throwSnd(); else { const [k, pn] = ear(p); if (k > 0.05) Snd.splat(k * 0.2, pn); }
-}
-const _bd = new V3();
-function myThrow() {
-  if (THEME !== 'xmas' || !player || mode !== 'play' || BALLS.cool > 0 || player.sitting || chatOpen) return;
-  BALLS.cool = 0.5;
-  camera.getWorldDirection(_bd); _bd.y = Math.max(-0.2, _bd.y); _bd.normalize();
-  player.yaw = Math.atan2(_bd.x, _bd.z); player.wave = 0.35;
-  const p = player.pos.clone().add(new V3(_bd.x * 0.7, 1.7, _bd.z * 0.7)), v = _bd.clone().multiplyScalar(17).add(new V3(0, 5, 0));
-  throwBall(p, v, player);
-  netSend({ t: 'ball', x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), vx: +v.x.toFixed(2), vy: +v.y.toFixed(2), vz: +v.z.toFixed(2) });
-}
-function snowHit(c, at) {
-  emit(snowTex, at, 16, { size: 0.3, spread: 2.2, up: 2.2, life: 0.7, g: 9 });
-  const [k, pn] = ear(at); Snd.splat(c === player ? 1 : Math.max(0.15, k), pn);
-  c.snowT = 3; const b = charBlob(c);
-  if (b && !c.snowCap) { c.snowCap = mk(BALLS.cap, BALLS.mat, { parent: b, pos: [0, 0.82, 0], scale: [0.62, 0.32, 0.6], outline: 0.02, shadow: false }); }
-  if (c.snowCap) c.snowCap.visible = true;
-  c.squash = 0.5; c.talk(pick(['으앗!', '차가워!', '앗, 맞았다!', '눈싸움이다!']), 1.6);
-}
-function tickBalls(dt) {
-  if (BALLS.cool > 0) BALLS.cool -= dt;
-  const who = player ? [player, ...[...Net.remotes.values()].map(r => r.c)] : [];
-  for (let i = BALLS.list.length - 1; i >= 0; i--) {
-    const b = BALLS.list[i], p = b.m.position;
-    b.v.y -= 20 * dt; p.addScaledVector(b.v, dt); b.life -= dt;
-    let done = b.life <= 0;
-    if (!done) for (const c of who) { if (c === b.owner || !c.obj.visible) continue; if (Math.hypot(p.x - c.pos.x, p.y - c.pos.y - 1.0, p.z - c.pos.z) < 1.05) { snowHit(c, p); done = true; break; } }
-    if (!done && p.y < baseY(p.x, p.z) + 0.1) { emit(snowTex, p, 8, { size: 0.25, spread: 1.4, up: 1.4, life: 0.5, g: 9 }); const [k, pn] = ear(p); Snd.splat(k * 0.6, pn); done = true; }
-    if (done) { scene.remove(b.m); BALLS.list.splice(i, 1); }
-  }
-  for (const c of who) if (c.snowT > 0 && (c.snowT -= dt) <= 0 && c.snowCap) c.snowCap.visible = false;   // the snow on your head melts away
-}
-THEME_HOOKS.push(t => { $('bBall').hidden = t !== 'xmas'; if (t !== 'xmas') { for (const b of BALLS.list) scene.remove(b.m); BALLS.list.length = 0; } });
-$('bBall').addEventListener('pointerdown', e => { e.preventDefault(); myThrow(); });
 
 /* ---------------- Christmas snowmen: R (or the snowman button) rolls one up on the snow in front of you, a ball at a time.
    The server keeps them for the channel (three each, forty in all, gone once everyone has left), so friends who come later see them too.
@@ -7334,7 +7294,6 @@ function tickEve(dt) {
   }
 }
 
-for (const p of XTREE.piles) XACTS.push({ at: p, r: 2.8, label: () => '선물 열기 (남은 선물 ' + GIFTS.left + ')', can: () => GIFTS.left > 0, run: () => openGift(p) });
 
 function tickBeam(dt, T) {
   if (!Beam.host) return;
@@ -7429,7 +7388,6 @@ function onNet(m) {
   else if (m.t === 'ufo') { if (m.bye) deerBye(m); else ufoArrive(); }
   else if (m.t === 'look') { const r = Net.remotes.get(m.id); if (r) setLook(r.c, m.look); }
   else if (m.t === 'fx') { const r = Net.remotes.get(m.id); if (r && m.k === 'fw') fireworkAt(r.c.pos, true); }
-  else if (m.t === 'ball') { const r = Net.remotes.get(m.id); if (r) throwBall(new V3(m.x, m.y, m.z), new V3(m.vx, m.vy, m.vz), r.c); }
   else if (m.t === 'snowman') addSnowman(m.s, true);
   else if (m.t === 'snowgone') removeSnowman(m.id);
   else if (m.t === 'admin') { if (!m.ok) toast('알 수 없는 명령이에요', 2200); else if (!Net.admin) { Net.admin = true; Beam.lockUI(); toast('관리자 모드가 켜졌어요', 3000); } }
@@ -7532,7 +7490,7 @@ function xmasBanner() {   // "Merry Mongle Christmas" and how many days are left
   const kst = new Date(Date.now() + WX.off + 9 * 3600e3), d = kst.getUTCDate(), dec = kst.getUTCMonth() === 11;
   const sub = !dec ? '크리스마스 미리보기' : d < 25 ? '크리스마스까지 D-' + (25 - d) : d === 25 ? '오늘은 크리스마스!' : '즐거운 연말 보내요';
   zoneBanner('메리 크리스마스!'); setTimeout(() => toast(sub, 3200), 2600);
-  setTimeout(() => { if (mode === 'play') toast(IS_TOUCH ? '트리 아래 선물을 열어 보고, 눈덩이로 눈싸움, 눈사람도 만들어요!' : '트리 아래 선물은 F로 열고, Q로 눈덩이를 던지고, R로 눈사람을 만들어요!', 4200); }, 6400);
+  setTimeout(() => { if (mode === 'play') toast(IS_TOUCH ? '눈사람 버튼으로 눈사람을 만들고, 썰매가 떨어뜨리는 선물을 찾아봐요!' : 'R로 눈사람을 만들고, 썰매가 떨어뜨리는 선물을 찾아봐요!', 4200); }, 6400);
 }
 function renderChannels() {
   if (mode === 'select') skyCh = selMode === 'xmas' ? 0 : selCh;
@@ -7663,7 +7621,6 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM' && !e.repeat) { setMap(!MAP.open, true); Snd.pop(); }
   if ((e.code === 'BracketLeft' || e.code === 'BracketRight') && !e.repeat && Beam.mine) { Beam.resize(e.code === 'BracketRight' ? 1 : -1); Snd.pop(); }
   if (e.code === 'KeyF' && !e.repeat && promptPortal) promptPortal.run();
-  if (e.code === 'KeyQ' && !e.repeat) myThrow();
   if (e.code === 'KeyR' && !e.repeat) mySnowman();
   if (/^Digit[1-5]$/.test(e.code) && !e.repeat) emote(+e.code.slice(5) - 1);
 });
@@ -8043,7 +8000,6 @@ function frame() {
   tickSleigh(dt, T, S);
   tickDrops(dt, T);
   tickFireworks(dt, T);
-  tickBalls(dt);
   tickSnowmen(dt);
   tickAurora(dt);
   tickLostDeer(dt, T);
@@ -8321,11 +8277,24 @@ function sayLine(lines, key) {
   H.add(SPH_LO, 0xfffaf2, [0.55, 1.42, 0], [0, 0, 0], 0.32);
   const hatGeo = H.build(), hatMat = toon(0xffffff, { vc: true, soft: true, rim: 0.15 }), hats = [], box = new THREE.Box3(), top = new V3();
   scene.updateMatrixWorld(true);
+  // the hat sits where a straight drop down the middle of the animal first lands (its head, or the top of a hat it already wears),
+  // not on top of its whole outline: a net held up high or tall ears would leave the hat floating in the air
+  const ray = new THREE.Raycaster(), org = new V3(), hits = [];
+  ray.camera = camera;
   for (const a of [...residents, ...wanderers]) {
     const root = a.body || a.g; if (!root) continue;
     box.setFromObject(root); if (box.isEmpty()) continue;
     const w = Math.min(box.max.x - box.min.x, box.max.z - box.min.z), r = clamp(w * 0.2, 0.08, 0.42);
-    top.set((box.min.x + box.max.x) / 2, box.max.y - r * 0.25, (box.min.z + box.max.z) / 2);
+    root.getWorldPosition(org); hits.length = 0;
+    // a few drops from the middle forward toward the face (a duck's head sits out in front of its body); the highest is the head.
+    // Only straight ahead, so a net held at the side, ears, eye stalks or spines on the back don't catch the hat
+    const fwd = new V3(0, 0, 1).transformDirection(root.matrixWorld); fwd.y = 0; fwd.normalize();
+    for (let i = 0; i <= 3; i++) {
+      ray.set(new V3(org.x + fwd.x * w * 0.1 * i, box.max.y + 1, org.z + fwd.z * w * 0.1 * i), new V3(0, -1, 0));
+      for (const h of ray.intersectObject(root, true)) if (h.object.isMesh && h.object.visible) { if (!hits.length || h.point.y > hits[0].point.y) hits[0] = h; break; }
+    }
+    if (hits.length) top.set(hits[0].point.x, hits[0].point.y - r * 0.25, hits[0].point.z);
+    else top.set((box.min.x + box.max.x) / 2, box.max.y - r * 0.25, (box.min.z + box.max.z) / 2);
     const hat = mk(hatGeo, hatMat, { outline: 0.02, shadow: false }); root.worldToLocal(top); hat.position.copy(top);
     hat.scale.setScalar(r / root.getWorldScale(new V3()).x); hat.visible = false; root.add(hat); hats.push(hat);
   }
