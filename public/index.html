@@ -4229,7 +4229,7 @@ function tickCave(dt, T, S) {
   cave.U.uTime.value = T; cave.U.uScale.value = renderer.domElement.height * 1.07;
   cave.capMat.color.setScalar(0.92 + 0.08 * Math.sin(T * 1.1));
   cave.dayU.value = 1 - S.night; cave.veilBack.color.copy(S.hor).lerp(S.zen, 0.3); cave.spill.material.opacity *= 0.25 + 0.75 * (1 - S.night);
-  { const pm = motes.pts.material; pm.color.copy(MOTE_NIGHT); pm.size = 0.42; pm.opacity = 0.9 * (0.8 + 0.2 * Math.sin(T * 2.3)); }   // the dust that follows you is fireflies in here
+  { const pm = motes.pts.material; pm.color.copy(MOTE_NIGHT); pm.size = 0.42; pm.opacity = 0.9 * (0.8 + 0.2 * Math.sin(T * 2.3)); }   // the drifting dust is fireflies in here
   // the springy mushroom: step on it and it throws you up; the cap squashes and wobbles back
   const so = player.supSolid;
   if (so && so.bounce && player.ground && !player.sitting && player.pos.y > so.top - 0.12) {
@@ -7962,11 +7962,17 @@ function frame() {
   { const w = Math.sin(T * 13) * pudding.jig * 0.035 + Math.sin(T * 1.3) * 0.003; pudding.body.scale.set(1 - w * 0.5, 1 + w, 1 - w * 0.5); }
   tickButterflies(dt, T, skyU.night.value);
   {
-    const c = player ? player.pos : camTarget, P = motes.p;
+    // the motes (fireflies at night) hang in the world, not on you: each one keeps its place as you walk by, and one left
+    // 15 m behind turns up again 15 m ahead (the field wraps round you). Outdoors they float over the ground beneath them;
+    // indoors over the floor you last stood on (never the height of a jump), so they don't bob up and down with you
+    const c = player ? player.pos : camTarget, P = motes.p, out = !player || player.zone === 'world';
+    if (!player || player.ground || motes.fy == null) motes.fy = c.y;
     motes.base.forEach((m, i) => {
-      P[i * 3] = c.x + m.x + Math.sin(T * 0.4 + m.ph) * 0.8;
-      P[i * 3 + 1] = c.y + ((m.y + T * 0.22) % 7) + 0.2;
-      P[i * 3 + 2] = c.z + m.z + Math.cos(T * 0.35 + m.ph) * 0.8;
+      const x = m.x + 30 * Math.round((c.x - m.x) / 30), z = m.z + 30 * Math.round((c.z - m.z) / 30);
+      if (out && (m.cx !== x || m.cz !== z)) { m.cx = x; m.cz = z; m.gy = baseY(x, z); }   // ground height, looked up again only when it wraps
+      P[i * 3] = x + Math.sin(T * 0.4 + m.ph) * 0.8;
+      P[i * 3 + 1] = (out ? Math.max(m.gy, motes.fy - 2) : motes.fy) + ((m.y + T * 0.22) % 7) + 0.2;   // (up on the tree or a roof, they keep you company there)
+      P[i * 3 + 2] = z + Math.cos(T * 0.35 + m.ph) * 0.8;
     });
     motes.g.attributes.position.needsUpdate = true;
   }
