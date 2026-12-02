@@ -405,10 +405,6 @@ wss.on('connection', (ws, req) => {
       // 폭죽: 1초에 한 번까지
       if (m.k !== 'fw' || now - (me.lastFx || 0) < 1000) return; me.lastFx = now;
       broadcast(room.players, { t: 'fx', id: me.id, k: 'fw' }, me);
-    } else if (m.t === 'ball') {
-      // 눈덩이: 던진 자리와 빠르기만 같은 채널에 전해요. 0.4초에 한 번까지
-      if (room.theme !== 'xmas' || now - (me.lastBall || 0) < 400) return; me.lastBall = now;
-      broadcast(room.players, { t: 'ball', id: me.id, x: r2(num(m.x, -2000, 2000)), y: r2(num(m.y, -50, 150)), z: r2(num(m.z, -2000, 2000)), vx: r2(num(m.vx, -40, 40)), vy: r2(num(m.vy, -40, 40)), vz: r2(num(m.vz, -40, 40)) }, me);
     } else if (m.t === 'snowman') {
       // 눈사람: 크리스마스 채널에서만, 2.5초에 하나. 한 사람이 3개, 채널에 40개까지 (넘으면 오래된 것부터 녹아요). 채널이 비면 모두 사라져요
       if (room.theme !== 'xmas' || now - (me.lastSnow || 0) < 2500) return; me.lastSnow = now;
